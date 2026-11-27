@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { ClipboardList, Trash2, ChevronLeft, PlusCircle } from 'lucide-react'
 import { saveInspection, deleteInspection } from './actions'
 import { getTemplate, InspectionTemplate, FieldDef, Section } from './templates'
+import { useRole } from '@/components/admin/AdminShell'
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -276,6 +277,8 @@ export default function ChecklistClient({
   initialInspections: Inspection[]
 }) {
   const router = useRouter()
+  const role = useRole()
+  const isAdmin = role === 'admin'
   const [isPending, startTransition] = useTransition()
   const [view, setView] = useState<'history' | 'form' | 'detail'>('history')
   const [selectedInspection, setSelectedInspection] = useState<Inspection | null>(null)
@@ -371,13 +374,15 @@ export default function ChecklistClient({
                   </p>
                   <p className="text-xs text-gray-400 mt-0.5">Checked by {insp.checked_by}</p>
                 </button>
-                <button
-                  onClick={() => handleDelete(insp.id)}
-                  disabled={isPending}
-                  className="shrink-0 text-gray-300 hover:text-red-500 transition-colors"
-                >
-                  <Trash2 size={13} />
-                </button>
+                {isAdmin && (
+                  <button
+                    onClick={() => handleDelete(insp.id)}
+                    disabled={isPending}
+                    className="shrink-0 text-gray-300 hover:text-red-500 transition-colors"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                )}
               </li>
             ))}
           </ul>
@@ -496,13 +501,15 @@ export default function ChecklistClient({
               })}
             </span>
           </div>
-          <button
-            onClick={() => handleDelete(insp.id)}
-            disabled={isPending}
-            className="text-gray-300 hover:text-red-500 transition-colors"
-          >
-            <Trash2 size={13} />
-          </button>
+          {isAdmin && (
+            <button
+              onClick={() => handleDelete(insp.id)}
+              disabled={isPending}
+              className="text-gray-300 hover:text-red-500 transition-colors"
+            >
+              <Trash2 size={13} />
+            </button>
+          )}
         </div>
 
         {/* Checked by */}

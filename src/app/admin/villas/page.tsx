@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { getServiceSupabase } from '@/lib/supabase'
+import { getAdminRole } from '@/lib/auth'
 import { deleteVilla } from './actions'
 import DeleteButton from '@/components/admin/DeleteButton'
 import type { Villa } from '@/types'
@@ -15,18 +16,20 @@ async function getVillas(): Promise<Villa[]> {
 }
 
 export default async function VillasPage() {
-  const villas = await getVillas()
+  const [villas, role] = await Promise.all([getVillas(), getAdminRole()])
 
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold text-gray-900">Villas</h1>
-        <Link
-          href="/admin/villas/new"
-          className="rounded bg-[#1f5772] px-4 py-2 text-sm font-medium text-white hover:bg-[#174560]"
-        >
-          Add Villa
-        </Link>
+        {role === 'admin' && (
+          <Link
+            href="/admin/villas/new"
+            className="rounded bg-[#1f5772] px-4 py-2 text-sm font-medium text-white hover:bg-[#174560]"
+          >
+            Add Villa
+          </Link>
+        )}
       </div>
 
       <div className="overflow-hidden rounded border border-gray-200 bg-white">
@@ -63,13 +66,17 @@ export default async function VillasPage() {
                   </span>
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <Link
-                    href={`/admin/villas/${villa.id}/edit`}
-                    className="mr-3 text-[#1f5772] hover:underline"
-                  >
-                    Edit
-                  </Link>
-                  <DeleteButton action={deleteVilla.bind(null, villa.id)} />
+                  {role === 'admin' && (
+                    <>
+                      <Link
+                        href={`/admin/villas/${villa.id}/edit`}
+                        className="mr-3 text-[#1f5772] hover:underline"
+                      >
+                        Edit
+                      </Link>
+                      <DeleteButton action={deleteVilla.bind(null, villa.id)} />
+                    </>
+                  )}
                 </td>
               </tr>
             ))}

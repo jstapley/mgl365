@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { getServiceSupabase } from '@/lib/supabase'
+import { getAdminRole } from '@/lib/auth'
 import { deleteSchedule } from './actions'
 import DeleteButton from '@/components/admin/DeleteButton'
 import IssuePanel from './IssuePanel'
@@ -63,7 +64,7 @@ export default async function MaintenancePage({
   searchParams: Promise<{ villa?: string }>
 }) {
   const { villa: activeVillaId } = await searchParams
-  const { schedules, issues, villas } = await getData()
+  const [{ schedules, issues, villas }, role] = await Promise.all([getData(), getAdminRole()])
 
   // Build per-villa data
   const byVilla: Record<string, { villaId: string; villaName: string; schedules: Schedule[]; issues: Issue[] }> = {}
@@ -106,21 +107,23 @@ export default async function MaintenancePage({
       {/* Header */}
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-xl font-semibold text-gray-900 md:text-2xl">Maintenance</h1>
-        <div className="flex items-center gap-2">
-          <a
-            href="/api/maintenance/check"
-            target="_blank"
-            className="rounded border border-gray-300 px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-50 md:px-4 md:py-2 md:text-sm"
-          >
-            Send Reminders
-          </a>
-          <Link
-            href={`/admin/maintenance/new${currentId ? `?villa_id=${currentId}` : ''}`}
-            className="rounded bg-[#1f5772] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#174560] md:px-4 md:py-2 md:text-sm"
-          >
-            Add Schedule
-          </Link>
-        </div>
+        {role === 'admin' && (
+          <div className="flex items-center gap-2">
+            <a
+              href="/api/maintenance/check"
+              target="_blank"
+              className="rounded border border-gray-300 px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-50 md:px-4 md:py-2 md:text-sm"
+            >
+              Send Reminders
+            </a>
+            <Link
+              href={`/admin/maintenance/new${currentId ? `?villa_id=${currentId}` : ''}`}
+              className="rounded bg-[#1f5772] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#174560] md:px-4 md:py-2 md:text-sm"
+            >
+              Add Schedule
+            </Link>
+          </div>
+        )}
       </div>
 
       {/* Summary stats — 2×2 on mobile, 4-col on desktop */}
@@ -214,7 +217,9 @@ export default async function MaintenancePage({
                             <Link href={`/admin/maintenance/${s.id}`} className="mr-3 text-[#1f5772] hover:underline">
                               View
                             </Link>
-                            <DeleteButton action={deleteSchedule.bind(null, s.id)} label="Delete" />
+                            {role === 'admin' && (
+                              <DeleteButton action={deleteSchedule.bind(null, s.id)} label="Delete" />
+                            )}
                           </td>
                         </tr>
                       )
@@ -244,7 +249,9 @@ export default async function MaintenancePage({
                         <Link href={`/admin/maintenance/${s.id}`} className="text-xs text-[#1f5772] hover:underline">
                           View
                         </Link>
-                        <DeleteButton action={deleteSchedule.bind(null, s.id)} label="Delete" />
+                        {role === 'admin' && (
+                          <DeleteButton action={deleteSchedule.bind(null, s.id)} label="Delete" />
+                        )}
                       </div>
                     </div>
                   )
@@ -254,7 +261,7 @@ export default async function MaintenancePage({
           )}
 
           {/* Ad-hoc issues */}
-          <IssuePanel villaId={current.villaId} initialIssues={current.issues} />
+          <IssuePanel villaId={current.villaId} initialIssues={current.issues} isAdmin={role === 'admin'} />
         </div>
       ) : (
         <div className="rounded border border-gray-200 bg-white px-4 py-12 text-center text-gray-400">

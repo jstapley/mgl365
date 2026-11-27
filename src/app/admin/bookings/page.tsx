@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { getServiceSupabase } from '@/lib/supabase'
+import { getAdminRole } from '@/lib/auth'
 import type { Booking } from '@/types'
 import BookingsClient from './BookingsClient'
 
@@ -14,18 +15,20 @@ async function getBookings(): Promise<Booking[]> {
 }
 
 export default async function BookingsPage() {
-  const bookings = await getBookings()
+  const [bookings, role] = await Promise.all([getBookings(), getAdminRole()])
 
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold text-gray-900">Bookings</h1>
-        <Link
-          href="/admin/bookings/new"
-          className="rounded bg-[#1f5772] px-4 py-2 text-sm font-medium text-white hover:bg-[#174560]"
-        >
-          Add Booking
-        </Link>
+        {role === 'admin' && (
+          <Link
+            href="/admin/bookings/new"
+            className="rounded bg-[#1f5772] px-4 py-2 text-sm font-medium text-white hover:bg-[#174560]"
+          >
+            Add Booking
+          </Link>
+        )}
       </div>
       <BookingsClient bookings={bookings} />
     </div>

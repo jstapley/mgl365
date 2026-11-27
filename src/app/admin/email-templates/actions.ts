@@ -2,12 +2,14 @@
 
 import { revalidatePath } from 'next/cache'
 import { getServiceSupabase } from '@/lib/supabase'
+import { requireAdmin } from '@/lib/auth'
 
 export async function updateEmailTemplate(
   id: string,
   _prev: string | null,
   formData: FormData
 ): Promise<string | null> {
+  await requireAdmin()
   const supabase = getServiceSupabase()
   const { error } = await supabase
     .from('email_templates')

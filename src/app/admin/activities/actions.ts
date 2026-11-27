@@ -3,8 +3,10 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { getServiceSupabase } from '@/lib/supabase'
+import { requireAdmin } from '@/lib/auth'
 
 export async function createActivity(formData: FormData) {
+  await requireAdmin()
   const supabase = getServiceSupabase()
   const { error } = await supabase.from('activities').insert({
     name:        formData.get('name') as string,
@@ -22,6 +24,7 @@ export async function createActivity(formData: FormData) {
 }
 
 export async function updateActivity(id: string, formData: FormData) {
+  await requireAdmin()
   const supabase = getServiceSupabase()
   const { error } = await supabase.from('activities').update({
     name:        formData.get('name') as string,
@@ -39,6 +42,7 @@ export async function updateActivity(id: string, formData: FormData) {
 }
 
 export async function deleteActivity(id: string) {
+  await requireAdmin()
   const supabase = getServiceSupabase()
   const { error } = await supabase.from('activities').delete().eq('id', id)
   if (error) throw new Error(error.message)

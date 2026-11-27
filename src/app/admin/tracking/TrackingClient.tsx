@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { PlusCircle, Trash2, ChevronLeft, Pencil, ExternalLink, Copy, Check } from 'lucide-react'
 import { createLink, updateLink, toggleLink, deleteLink } from './actions'
 import { useRouter } from 'next/navigation'
+import { useRole } from '@/components/admin/AdminShell'
 
 // ── Types & Constants ──────────────────────────────────────────────────────────
 
@@ -270,11 +271,12 @@ function LinkForm({ villas, link, onCancel, onSaved }: {
 
 // ── Link Detail + Analytics ────────────────────────────────────────────────────
 
-function LinkDetail({ link, clicks, villas, onBack }: {
+function LinkDetail({ link, clicks, villas, onBack, isAdmin }: {
   link: TrackingLink
   clicks: TrackingClick[]
   villas: Villa[]
   onBack: () => void
+  isAdmin: boolean
 }) {
   const router = useRouter()
   const [editing, setEditing] = useState(false)
@@ -353,10 +355,12 @@ function LinkDetail({ link, clicks, villas, onBack }: {
             </a>
           </div>
         </div>
-        <button onClick={() => setEditing(true)}
-          className="shrink-0 flex items-center gap-1.5 rounded border border-gray-300 px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-50">
-          <Pencil size={12} /> Edit
-        </button>
+        {isAdmin && (
+          <button onClick={() => setEditing(true)}
+            className="shrink-0 flex items-center gap-1.5 rounded border border-gray-300 px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-50">
+            <Pencil size={12} /> Edit
+          </button>
+        )}
       </div>
 
       {/* Stats */}
@@ -451,6 +455,7 @@ export default function TrackingClient({ links, clicks, villas }: {
   villas: Villa[]
 }) {
   const router = useRouter()
+  const isAdmin = useRole() === 'admin'
   const [isPending, startTransition] = useTransition()
   const [selectedLink, setSelectedLink] = useState<TrackingLink | null>(null)
   const [showCreate, setShowCreate] = useState(false)
@@ -480,6 +485,7 @@ export default function TrackingClient({ links, clicks, villas }: {
         clicks={clicks}
         villas={villas}
         onBack={() => setSelectedLink(null)}
+        isAdmin={isAdmin}
       />
     )
   }
@@ -492,10 +498,12 @@ export default function TrackingClient({ links, clicks, villas }: {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <p className="text-sm text-gray-500">{links.length} link{links.length !== 1 ? 's' : ''}</p>
-        <button onClick={() => setShowCreate(v => !v)}
-          className="flex items-center gap-1.5 rounded bg-[#1f5772] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#174560]">
-          <PlusCircle size={13} /> New Link
-        </button>
+        {isAdmin && (
+          <button onClick={() => setShowCreate(v => !v)}
+            className="flex items-center gap-1.5 rounded bg-[#1f5772] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#174560]">
+            <PlusCircle size={13} /> New Link
+          </button>
+        )}
       </div>
 
       {showCreate && (
@@ -541,10 +549,16 @@ export default function TrackingClient({ links, clicks, villas }: {
                         <td className="px-4 py-3 text-xs font-medium text-gray-800">{last30Clicks(link)}</td>
                         <td className="px-4 py-3 text-xs font-medium text-gray-800">{totalClicks(link)}</td>
                         <td className="px-4 py-3">
-                          <button onClick={() => handleToggle(link)} disabled={isPending}
-                            className={`text-xs font-medium transition-colors ${link.active ? 'text-green-600 hover:text-green-700' : 'text-gray-300 hover:text-gray-500'}`}>
-                            {link.active ? 'On' : 'Off'}
-                          </button>
+                          {isAdmin ? (
+                            <button onClick={() => handleToggle(link)} disabled={isPending}
+                              className={`text-xs font-medium transition-colors ${link.active ? 'text-green-600 hover:text-green-700' : 'text-gray-300 hover:text-gray-500'}`}>
+                              {link.active ? 'On' : 'Off'}
+                            </button>
+                          ) : (
+                            <span className={`text-xs font-medium ${link.active ? 'text-green-600' : 'text-gray-400'}`}>
+                              {link.active ? 'On' : 'Off'}
+                            </span>
+                          )}
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-3">
@@ -552,10 +566,12 @@ export default function TrackingClient({ links, clicks, villas }: {
                               className="text-xs text-[#1f5772] hover:underline">
                               View
                             </button>
-                            <button onClick={() => handleDelete(link.id)} disabled={isPending}
-                              className="text-gray-300 hover:text-red-500 transition-colors">
-                              <Trash2 size={13} />
-                            </button>
+                            {isAdmin && (
+                              <button onClick={() => handleDelete(link.id)} disabled={isPending}
+                                className="text-gray-300 hover:text-red-500 transition-colors">
+                                <Trash2 size={13} />
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -579,10 +595,12 @@ export default function TrackingClient({ links, clicks, villas }: {
                           <span className="text-xs text-gray-400">{totalClicks(link)} clicks</span>
                         </div>
                       </button>
-                      <button onClick={() => handleDelete(link.id)} disabled={isPending}
-                        className="shrink-0 text-gray-300 hover:text-red-500">
-                        <Trash2 size={13} />
-                      </button>
+                      {isAdmin && (
+                        <button onClick={() => handleDelete(link.id)} disabled={isPending}
+                          className="shrink-0 text-gray-300 hover:text-red-500">
+                          <Trash2 size={13} />
+                        </button>
+                      )}
                     </div>
                   </li>
                 )

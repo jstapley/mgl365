@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { getServiceSupabase } from '@/lib/supabase'
+import { getAdminRole } from '@/lib/auth'
 import { deleteService } from './actions'
 import DeleteButton from '@/components/admin/DeleteButton'
 import type { Service } from '@/types'
@@ -27,7 +28,7 @@ async function getServices(): Promise<Service[]> {
 }
 
 export default async function ServicesPage() {
-  const services = await getServices()
+  const [services, role] = await Promise.all([getServices(), getAdminRole()])
 
   const grouped = {
     bronze: services.filter((s) => s.package === 'bronze'),
@@ -40,12 +41,14 @@ export default async function ServicesPage() {
     <div>
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold text-gray-900">Concierge Services</h1>
-        <Link
-          href="/admin/services/new"
-          className="rounded bg-[#1f5772] px-4 py-2 text-sm font-medium text-white hover:bg-[#174560]"
-        >
-          Add Service
-        </Link>
+        {role === 'admin' && (
+          <Link
+            href="/admin/services/new"
+            className="rounded bg-[#1f5772] px-4 py-2 text-sm font-medium text-white hover:bg-[#174560]"
+          >
+            Add Service
+          </Link>
+        )}
       </div>
 
       <div className="space-y-6">
@@ -88,10 +91,14 @@ export default async function ServicesPage() {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
-                        <Link href={`/admin/services/${service.id}/edit`} className="mr-3 text-[#1f5772] hover:underline">
-                          Edit
-                        </Link>
-                        <DeleteButton action={deleteService.bind(null, service.id)} />
+                        {role === 'admin' && (
+                          <>
+                            <Link href={`/admin/services/${service.id}/edit`} className="mr-3 text-[#1f5772] hover:underline">
+                              Edit
+                            </Link>
+                            <DeleteButton action={deleteService.bind(null, service.id)} />
+                          </>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -119,8 +126,12 @@ export default async function ServicesPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <Link href={`/admin/services/${service.id}/edit`} className="mr-3 text-[#1f5772] hover:underline">Edit</Link>
-                      <DeleteButton action={deleteService.bind(null, service.id)} />
+                      {role === 'admin' && (
+                        <>
+                          <Link href={`/admin/services/${service.id}/edit`} className="mr-3 text-[#1f5772] hover:underline">Edit</Link>
+                          <DeleteButton action={deleteService.bind(null, service.id)} />
+                        </>
+                      )}
                     </td>
                   </tr>
                 ))}

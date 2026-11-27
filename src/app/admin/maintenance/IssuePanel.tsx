@@ -18,7 +18,7 @@ interface Issue {
 
 const inputCls = 'w-full rounded border border-gray-300 px-3 py-2 text-sm outline-none focus:border-[#1f5772]'
 
-export default function IssuePanel({ villaId, initialIssues }: { villaId: string; initialIssues: Issue[] }) {
+export default function IssuePanel({ villaId, initialIssues, isAdmin }: { villaId: string; initialIssues: Issue[]; isAdmin?: boolean }) {
   const [showForm, setShowForm] = useState(false)
   const [showResolved, setShowResolved] = useState(false)
   const [isPending, startTransition] = useTransition()
@@ -78,11 +78,13 @@ export default function IssuePanel({ villaId, initialIssues }: { villaId: string
             <span className="ml-1 rounded-full bg-red-100 px-1.5 py-0.5 text-red-700">{open.length}</span>
           )}
         </p>
-        <button onClick={() => setShowForm(v => !v)}
-          className="flex items-center gap-1 text-xs text-[#1f5772] hover:underline">
-          <PlusCircle size={13} />
-          Add Issue
-        </button>
+        {isAdmin && (
+          <button onClick={() => setShowForm(v => !v)}
+            className="flex items-center gap-1 text-xs text-[#1f5772] hover:underline">
+            <PlusCircle size={13} />
+            Add Issue
+          </button>
+        )}
       </div>
 
       {/* Add issue form */}
@@ -151,8 +153,10 @@ export default function IssuePanel({ villaId, initialIssues }: { villaId: string
         <div className="divide-y divide-gray-50">
           {open.map(issue => (
             <div key={issue.id} className="flex items-start gap-3 px-4 py-3 hover:bg-gray-50">
-              <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 accent-[#1f5772] cursor-pointer"
-                onChange={() => handleResolve(issue.id)} disabled={isPending} />
+              {isAdmin && (
+                <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 accent-[#1f5772] cursor-pointer"
+                  onChange={() => handleResolve(issue.id)} disabled={isPending} />
+              )}
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-gray-900">{issue.description}</p>
                 {issue.notes && <p className="text-xs text-gray-500 mt-0.5">{issue.notes}</p>}
@@ -171,10 +175,12 @@ export default function IssuePanel({ villaId, initialIssues }: { villaId: string
                   className="text-xs text-[#1f5772] hover:underline">
                   View
                 </Link>
-                <button onClick={() => handleDelete(issue.id)} disabled={isPending}
-                  className="text-gray-300 hover:text-red-500 transition-colors">
-                  <Trash2 size={13} />
-                </button>
+                {isAdmin && (
+                  <button onClick={() => handleDelete(issue.id)} disabled={isPending}
+                    className="text-gray-300 hover:text-red-500 transition-colors">
+                    <Trash2 size={13} />
+                  </button>
+                )}
               </div>
             </div>
           ))}
@@ -206,10 +212,12 @@ export default function IssuePanel({ villaId, initialIssues }: { villaId: string
                       className="text-xs text-gray-400 hover:text-[#1f5772] hover:underline">
                       View
                     </Link>
-                    <button onClick={() => handleDelete(issue.id)} disabled={isPending}
-                      className="text-gray-200 hover:text-red-400 transition-colors">
-                      <Trash2 size={13} />
-                    </button>
+                    {isAdmin && (
+                      <button onClick={() => handleDelete(issue.id)} disabled={isPending}
+                        className="text-gray-200 hover:text-red-400 transition-colors">
+                        <Trash2 size={13} />
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}

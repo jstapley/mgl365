@@ -1,4 +1,5 @@
 import AdminShell from '@/components/admin/AdminShell'
+import { getAdminRole } from '@/lib/auth'
 
 export const revalidate = 0
 
@@ -12,6 +13,7 @@ export const metadata = {
   },
 }
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  return <AdminShell>{children}</AdminShell>
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const role = await getAdminRole()
+  return <AdminShell role={role}>{children}</AdminShell>
 }

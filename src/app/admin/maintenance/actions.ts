@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { getServiceSupabase } from '@/lib/supabase'
+import { requireAdmin } from '@/lib/auth'
 
 function computeNextDue(lastCompleted: string, frequencyDays: number): string {
   const d = new Date(lastCompleted + 'T00:00:00')
@@ -11,6 +12,7 @@ function computeNextDue(lastCompleted: string, frequencyDays: number): string {
 }
 
 export async function createSchedule(formData: FormData) {
+  await requireAdmin()
   const supabase = getServiceSupabase()
   const frequencyDays = Number(formData.get('frequency_days')) || 90
   const lastCompleted = (formData.get('last_completed') as string) || null
@@ -33,6 +35,7 @@ export async function createSchedule(formData: FormData) {
 }
 
 export async function updateSchedule(id: string, formData: FormData) {
+  await requireAdmin()
   const supabase = getServiceSupabase()
   const frequencyDays = Number(formData.get('frequency_days')) || 90
 
@@ -53,6 +56,7 @@ export async function updateSchedule(id: string, formData: FormData) {
 }
 
 export async function markComplete(id: string, formData: FormData) {
+  await requireAdmin()
   const supabase = getServiceSupabase()
   const completedDate = formData.get('completed_date') as string
   const notes = (formData.get('notes') as string) || null
@@ -91,6 +95,7 @@ export async function markComplete(id: string, formData: FormData) {
 }
 
 export async function deleteSchedule(id: string) {
+  await requireAdmin()
   const supabase = getServiceSupabase()
   const { error } = await supabase.from('maintenance_schedules').delete().eq('id', id)
   if (error) throw new Error(error.message)
@@ -100,6 +105,7 @@ export async function deleteSchedule(id: string) {
 // ── Ad-hoc issues ─────────────────────────────────────────────────────────────
 
 export async function createIssue(villaId: string, formData: FormData) {
+  await requireAdmin()
   const supabase = getServiceSupabase()
   const description = (formData.get('description') as string)?.trim()
   if (!description) return
@@ -117,6 +123,7 @@ export async function createIssue(villaId: string, formData: FormData) {
 }
 
 export async function updateIssue(id: string, formData: FormData) {
+  await requireAdmin()
   const supabase = getServiceSupabase()
   const { error } = await supabase.from('maintenance_issues').update({
     description:    (formData.get('description') as string)?.trim(),
@@ -131,6 +138,7 @@ export async function updateIssue(id: string, formData: FormData) {
 }
 
 export async function unresolveIssue(id: string) {
+  await requireAdmin()
   const supabase = getServiceSupabase()
   const { error } = await supabase
     .from('maintenance_issues')
@@ -142,6 +150,7 @@ export async function unresolveIssue(id: string) {
 }
 
 export async function deleteIssueAndRedirect(id: string, villaId: string) {
+  await requireAdmin()
   const supabase = getServiceSupabase()
   const { error } = await supabase.from('maintenance_issues').delete().eq('id', id)
   if (error) throw new Error(error.message)
@@ -150,6 +159,7 @@ export async function deleteIssueAndRedirect(id: string, villaId: string) {
 }
 
 export async function resolveIssue(id: string) {
+  await requireAdmin()
   const supabase = getServiceSupabase()
   const { error } = await supabase
     .from('maintenance_issues')
@@ -160,6 +170,7 @@ export async function resolveIssue(id: string) {
 }
 
 export async function deleteIssue(id: string) {
+  await requireAdmin()
   const supabase = getServiceSupabase()
   const { error } = await supabase.from('maintenance_issues').delete().eq('id', id)
   if (error) throw new Error(error.message)
@@ -167,6 +178,7 @@ export async function deleteIssue(id: string) {
 }
 
 export async function updateIssueImage(id: string, imageUrl: string) {
+  await requireAdmin()
   const supabase = getServiceSupabase()
   const { error } = await supabase
     .from('maintenance_issues')

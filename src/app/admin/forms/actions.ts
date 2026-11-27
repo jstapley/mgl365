@@ -2,8 +2,10 @@
 
 import { revalidatePath } from 'next/cache'
 import { getServiceSupabase } from '@/lib/supabase'
+import { requireAdmin } from '@/lib/auth'
 
 export async function saveLiabilityForm(villaId: string, _prev: string | null, formData: FormData): Promise<string> {
+  await requireAdmin()
   const supabase = getServiceSupabase()
   const content = formData.get('content') as string
 

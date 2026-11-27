@@ -11,6 +11,7 @@ import {
   saveInventoryItem, deleteInventoryItem, moveInventoryItem,
 } from './actions'
 import type { InventoryItem, CheckEntry, InventoryCheck } from './page'
+import { useRole } from '@/components/admin/AdminShell'
 
 const INSPECTORS = ['Jamie', 'Michel', 'Luka', 'Jess', 'Other']
 
@@ -107,13 +108,16 @@ function DeltaBadge({ delta }: { delta: number | undefined }) {
 function SubTabs({
   tab,
   onChange,
+  showManage,
 }: {
   tab: 'history' | 'manage'
   onChange: (t: 'history' | 'manage') => void
+  showManage: boolean
 }) {
+  const tabs = showManage ? (['history', 'manage'] as const) : (['history'] as const)
   return (
     <div className="flex border-b border-gray-200 bg-white">
-      {(['history', 'manage'] as const).map(t => (
+      {tabs.map(t => (
         <button
           key={t}
           onClick={() => onChange(t)}
@@ -144,6 +148,7 @@ export default function InventoryClient({
   items: InventoryItem[]
 }) {
   const router = useRouter()
+  const isAdmin = useRole() === 'admin'
   const [isPending, startTransition] = useTransition()
 
   const [tab, setTab] = useState<'history' | 'manage'>('history')
@@ -284,16 +289,18 @@ export default function InventoryClient({
   if (tab === 'history' && view === 'list') {
     return (
       <div>
-        <SubTabs tab={tab} onChange={handleTabChange} />
+        <SubTabs tab={tab} onChange={handleTabChange} showManage={isAdmin} />
         <div className="flex items-center justify-between bg-gray-50 px-4 py-2.5 border-b border-gray-100">
           <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Last 12 Months</p>
-          <button
-            onClick={handleStartNew}
-            className="flex items-center gap-1 text-xs text-[#1f5772] hover:underline"
-          >
-            <PlusCircle size={13} />
-            New Check
-          </button>
+          {isAdmin && (
+            <button
+              onClick={handleStartNew}
+              className="flex items-center gap-1 text-xs text-[#1f5772] hover:underline"
+            >
+              <PlusCircle size={13} />
+              New Check
+            </button>
+          )}
         </div>
 
         {checkRows.length === 0 ? (
@@ -364,13 +371,15 @@ export default function InventoryClient({
                         </span>
                       </div>
 
-                      <button
-                        onClick={() => handleDeleteCheck(check.id)}
-                        disabled={isPending}
-                        className="shrink-0 text-gray-300 hover:text-red-500 transition-colors"
-                      >
-                        <Trash2 size={13} />
-                      </button>
+                      {isAdmin && (
+                        <button
+                          onClick={() => handleDeleteCheck(check.id)}
+                          disabled={isPending}
+                          className="shrink-0 text-gray-300 hover:text-red-500 transition-colors"
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      )}
                     </div>
                   </li>
                 )
@@ -392,7 +401,7 @@ export default function InventoryClient({
 
     return (
       <div>
-        <SubTabs tab={tab} onChange={handleTabChange} />
+        <SubTabs tab={tab} onChange={handleTabChange} showManage={isAdmin} />
         <div className="flex items-center justify-between bg-gray-50 px-4 py-2.5 border-b border-gray-100">
           <div className="flex items-center gap-3">
             <button
@@ -406,23 +415,25 @@ export default function InventoryClient({
               {fmt(selected.check_date)}
             </span>
           </div>
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => handleStartEdit(selected)}
-              disabled={isPending}
-              className="flex items-center gap-1 text-xs text-[#1f5772] hover:underline"
-            >
-              <Pencil size={12} />
-              Edit
-            </button>
-            <button
-              onClick={() => handleDeleteCheck(selected.id)}
-              disabled={isPending}
-              className="text-gray-300 hover:text-red-500 transition-colors"
-            >
-              <Trash2 size={13} />
-            </button>
-          </div>
+          {isAdmin && (
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => handleStartEdit(selected)}
+                disabled={isPending}
+                className="flex items-center gap-1 text-xs text-[#1f5772] hover:underline"
+              >
+                <Pencil size={12} />
+                Edit
+              </button>
+              <button
+                onClick={() => handleDeleteCheck(selected.id)}
+                disabled={isPending}
+                className="text-gray-300 hover:text-red-500 transition-colors"
+              >
+                <Trash2 size={13} />
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
@@ -495,7 +506,7 @@ export default function InventoryClient({
   if (tab === 'history' && view === 'form') {
     return (
       <div>
-        <SubTabs tab={tab} onChange={handleTabChange} />
+        <SubTabs tab={tab} onChange={handleTabChange} showManage={isAdmin} />
         <div className="flex items-center gap-3 bg-gray-50 px-4 py-2.5 border-b border-gray-100">
           <button
             onClick={() => setView('list')}
@@ -613,7 +624,7 @@ export default function InventoryClient({
   if (tab === 'manage') {
     return (
       <div>
-        <SubTabs tab={tab} onChange={handleTabChange} />
+        <SubTabs tab={tab} onChange={handleTabChange} showManage={isAdmin} />
 
         {/* Add item */}
         <div className="px-4 py-3 border-b border-gray-100 bg-gray-50">

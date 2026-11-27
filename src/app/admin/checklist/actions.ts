@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { getServiceSupabase } from '@/lib/supabase'
+import { requireAdmin } from '@/lib/auth'
 
 export async function saveInspection(villaId: string, data: {
   inspection_date: string
@@ -34,6 +35,7 @@ export async function saveInspection(villaId: string, data: {
 }
 
 export async function deleteInspection(id: string) {
+  await requireAdmin()
   const supabase = getServiceSupabase()
   const { error } = await supabase.from('inspections').delete().eq('id', id)
   if (error) throw new Error(error.message)

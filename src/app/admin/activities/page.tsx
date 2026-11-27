@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { getServiceSupabase } from '@/lib/supabase'
+import { getAdminRole } from '@/lib/auth'
 import { deleteActivity } from './actions'
 import DeleteButton from '@/components/admin/DeleteButton'
 
@@ -36,7 +37,7 @@ async function getActivities(): Promise<Activity[]> {
 }
 
 export default async function ActivitiesPage() {
-  const activities = await getActivities()
+  const [activities, role] = await Promise.all([getActivities(), getAdminRole()])
 
   // Group by category
   const grouped = activities.reduce<Record<string, Activity[]>>((acc, a) => {
@@ -50,12 +51,14 @@ export default async function ActivitiesPage() {
     <div>
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold text-gray-900">Activities</h1>
-        <Link
-          href="/admin/activities/new"
-          className="rounded bg-[#1f5772] px-4 py-2 text-sm font-medium text-white hover:bg-[#174560]"
-        >
-          Add Activity
-        </Link>
+        {role === 'admin' && (
+          <Link
+            href="/admin/activities/new"
+            className="rounded bg-[#1f5772] px-4 py-2 text-sm font-medium text-white hover:bg-[#174560]"
+          >
+            Add Activity
+          </Link>
+        )}
       </div>
 
       {activities.length === 0 ? (
@@ -98,10 +101,14 @@ export default async function ActivitiesPage() {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <Link href={`/admin/activities/${a.id}/edit`} className="mr-3 text-[#1f5772] hover:underline">
-                          Edit
-                        </Link>
-                        <DeleteButton action={deleteActivity.bind(null, a.id)} />
+                        {role === 'admin' && (
+                          <>
+                            <Link href={`/admin/activities/${a.id}/edit`} className="mr-3 text-[#1f5772] hover:underline">
+                              Edit
+                            </Link>
+                            <DeleteButton action={deleteActivity.bind(null, a.id)} />
+                          </>
+                        )}
                       </td>
                     </tr>
                   ))}

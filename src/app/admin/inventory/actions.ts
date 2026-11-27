@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { getServiceSupabase } from '@/lib/supabase'
+import { requireAdmin } from '@/lib/auth'
 
 export type SaveEntry = { item_id: string; quantity: number }
 
@@ -9,6 +10,7 @@ export async function saveInventoryCheck(
   villaId: string,
   data: { check_date: string; checked_by: string; entries: SaveEntry[] }
 ): Promise<string | null> {
+  await requireAdmin()
   const supabase = getServiceSupabase()
 
   const { data: check, error: checkErr } = await supabase
@@ -45,6 +47,7 @@ export async function updateInventoryCheck(
   checkId: string,
   data: { check_date: string; checked_by: string; entries: SaveEntry[] }
 ): Promise<string | null> {
+  await requireAdmin()
   const supabase = getServiceSupabase()
 
   const { error: headerErr } = await supabase
@@ -67,6 +70,7 @@ export async function updateInventoryCheck(
 }
 
 export async function deleteInventoryCheck(id: string): Promise<string | null> {
+  await requireAdmin()
   const supabase = getServiceSupabase()
   const { error } = await supabase.from('inventory_checks').delete().eq('id', id)
   if (error) return error.message
@@ -78,6 +82,7 @@ export async function saveInventoryItem(
   villaId: string,
   data: { id?: string; category: string; name: string }
 ): Promise<string | null> {
+  await requireAdmin()
   const supabase = getServiceSupabase()
 
   if (data.id) {
@@ -106,6 +111,7 @@ export async function saveInventoryItem(
 }
 
 export async function deleteInventoryItem(id: string): Promise<string | null> {
+  await requireAdmin()
   const supabase = getServiceSupabase()
   const { error } = await supabase.from('inventory_items').delete().eq('id', id)
   if (error) return error.message
@@ -119,6 +125,7 @@ export async function moveInventoryItem(
   villaId: string,
   category: string
 ): Promise<void> {
+  await requireAdmin()
   const supabase = getServiceSupabase()
   const { data: items } = await supabase
     .from('inventory_items')
