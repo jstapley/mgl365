@@ -6,7 +6,7 @@ import type { BookingRow } from './page'
 
 // ── Constants ──────────────────────────────────────────────────────────────────
 
-const VILLA_ORDER = ['Cool House', 'Water Edge', 'Starfish Lower', 'Starfish Upper']
+const VILLA_ORDER = ['Cool House', 'Water Edge', 'Starfish House Lower', 'Starfish House Upper']
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
