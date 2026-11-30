@@ -152,6 +152,11 @@ export async function createBooking(
     }
   }
 
+  // Auto-determine status: pending (+ email) if check-in is within 3 months, imported otherwise
+  const threeMonthsFromNow = new Date()
+  threeMonthsFromNow.setMonth(threeMonthsFromNow.getMonth() + 3)
+  const autoStatus: BookingStatus = new Date(checkIn) <= threeMonthsFromNow ? 'pending' : 'imported'
+
   const { data: newBooking, error } = await supabase.from('bookings').insert({
     villa_id: villaId,
     client_id: (formData.get('client_id') as string) || null,
@@ -159,7 +164,7 @@ export async function createBooking(
     check_out: checkOut,
     guests: formData.get('guests') ? Number(formData.get('guests')) : null,
     package: (formData.get('package') as string) || null,
-    status: (formData.get('status') as BookingStatus) || 'pending',
+    status: autoStatus,
     booking_type: (formData.get('booking_type') as string) || 'guest',
     midstay_clean_date: (formData.get('midstay_clean_date') as string) || null,
     midstay_clean_date_2: (formData.get('midstay_clean_date_2') as string) || null,
@@ -170,9 +175,7 @@ export async function createBooking(
   }).select('id').single()
   if (error) return error.message
 
-  // Send welcome email if status is pending
-  const status = (formData.get('status') as string) || 'pending'
-  if (status === 'pending' && newBooking?.id) {
+  if (autoStatus === 'pending' && newBooking?.id) {
     const result = await sendBookingEmail(newBooking.id).catch(String)
     if (!result.startsWith('OK:')) console.error('[sendBookingEmail]', result)
     else console.log('[sendBookingEmail] sent OK, id:', result.slice(3))
