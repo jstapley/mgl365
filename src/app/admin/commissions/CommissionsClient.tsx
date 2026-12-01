@@ -1,9 +1,10 @@
 'use client'
 
 import { useState, useTransition, useMemo } from 'react'
-import { PlusCircle, Trash2, ChevronLeft, Pencil } from 'lucide-react'
+import { PlusCircle, Trash2, ChevronLeft, Pencil, Bell } from 'lucide-react'
 import { createEntry, updateEntry, updatePaymentStatus, deleteEntry, updateProviderService } from './actions'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import type { Provider, Villa, Entry, Client } from './page'
 
 // ── Constants ──────────────────────────────────────────────────────────────────
@@ -581,10 +582,16 @@ export default function CommissionsClient({
           )}
         </div>
 
-        <button onClick={() => setShowForm(v => !v)}
-          className="flex items-center gap-1.5 rounded bg-[#1f5772] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#174560]">
-          <PlusCircle size={13} /> Add Entry
-        </button>
+        <div className="flex items-center gap-2">
+          <Link href="/admin/commissions/reminders"
+            className="flex items-center gap-1.5 rounded border border-[#1f5772] px-3 py-1.5 text-xs font-medium text-[#1f5772] hover:bg-[#1f5772] hover:text-white transition-colors">
+            <Bell size={13} /> Reminders
+          </Link>
+          <button onClick={() => setShowForm(v => !v)}
+            className="flex items-center gap-1.5 rounded bg-[#1f5772] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#174560]">
+            <PlusCircle size={13} /> Add Entry
+          </button>
+        </div>
       </div>
 
       {showForm && (
