@@ -22,6 +22,7 @@ const TRIGGER_LABELS: Record<string, string> = {
   google_review:            'Google Review Request (Manual)',
   pre_arrival_week:         'Pre-Arrival Services Summary (7 Days Out)',
   starfish_self_checkin:    'Starfish House Self Check-in (Manual)',
+  starfish_pre_checkout:    'Starfish House Pre-Checkout (Day Before)',
 }
 
 export default async function EmailTemplatesPage() {

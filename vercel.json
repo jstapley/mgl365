@@ -11,6 +11,10 @@
     {
       "path": "/api/cron/pre-arrival-services",
       "schedule": "0 14 * * *"
+    },
+    {
+      "path": "/api/cron/starfish-pre-checkout",
+      "schedule": "0 13 * * *"
     }
   ]
 }
