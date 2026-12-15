@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic'
+
 import { notFound } from 'next/navigation'
 import { getServiceSupabase } from '@/lib/supabase'
 import BookingStatusBadge from '@/components/admin/BookingStatusBadge'
