@@ -15,6 +15,10 @@
     {
       "path": "/api/cron/starfish-pre-checkout",
       "schedule": "0 13 * * *"
+    },
+    {
+      "path": "/api/cron/starfish-self-checkin",
+      "schedule": "0 13 * * *"
     }
   ]
 }
