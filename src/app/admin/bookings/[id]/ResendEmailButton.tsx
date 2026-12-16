@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { resendBookingEmail, resendCompletedEmail, resendGoogleReviewEmail } from '../actions'
+import { resendBookingEmail, resendCompletedEmail, resendGoogleReviewEmail, resendStarfishSelfCheckinEmail } from '../actions'
 import { Mail } from 'lucide-react'
 
 function EmailButton({ label, action }: { label: string; action: () => Promise<string> }) {
@@ -37,12 +37,16 @@ function EmailButton({ label, action }: { label: string; action: () => Promise<s
   )
 }
 
-export default function ResendEmailButtons({ bookingId }: { bookingId: string }) {
+export default function ResendEmailButtons({ bookingId, villaName }: { bookingId: string; villaName?: string }) {
+  const isStarfish = villaName?.toLowerCase().includes('starfish')
   return (
     <div className="flex flex-col gap-2">
       <EmailButton label="Send Confirmation Email" action={() => resendBookingEmail(bookingId)} />
       <EmailButton label="Send Thank You Email" action={() => resendCompletedEmail(bookingId)} />
       <EmailButton label="Send Google Review Request" action={() => resendGoogleReviewEmail(bookingId)} />
+      {isStarfish && (
+        <EmailButton label="Send Self Check-in Email" action={() => resendStarfishSelfCheckinEmail(bookingId)} />
+      )}
     </div>
   )
 }

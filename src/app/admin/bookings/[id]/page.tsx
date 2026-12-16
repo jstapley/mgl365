@@ -128,7 +128,7 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
         {/* Left col — actions + edit form */}
         <div className="space-y-5">
           {/* Email actions */}
-          <ResendEmailButtons bookingId={id} />
+          <ResendEmailButtons bookingId={id} villaName={booking.villa?.name} />
 
           {/* Quick status update */}
           <StatusButtons bookingId={id} currentStatus={booking.status} />
