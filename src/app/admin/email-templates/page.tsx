@@ -23,6 +23,7 @@ const TRIGGER_LABELS: Record<string, string> = {
   pre_arrival_week:         'Pre-Arrival Services Summary (7 Days Out)',
   starfish_self_checkin:    'Starfish House Self Check-in (Manual)',
   starfish_pre_checkout:    'Starfish House Pre-Checkout (Day Before)',
+  pre_arrival_directions:   'Pre-Arrival Directions — Water Edge & Cool House (7 Days Out)',
 }
 
 export default async function EmailTemplatesPage() {
