@@ -27,16 +27,22 @@ function formatDateShort(dateStr: string) {
   })
 }
 
-function sortBookings(list: Booking[]): Booking[] {
+function sortBookings(list: Booking[], tab: 'active' | 'archive'): Booking[] {
   const today = new Date().toISOString().slice(0, 10)
-  return [...list].sort((a, b) => {
-    const aUpcoming = a.check_in >= today
-    const bUpcoming = b.check_in >= today
-    if (aUpcoming && !bUpcoming) return -1
-    if (!aUpcoming && bUpcoming) return 1
-    if (aUpcoming && bUpcoming) return a.check_in.localeCompare(b.check_in)
-    return b.check_in.localeCompare(a.check_in)
-  })
+  if (tab === 'active') {
+    return [...list].sort((a, b) => {
+      // In-house (checked in, not yet out) → top, sorted by check_out ascending
+      const aInHouse = a.check_in <= today
+      const bInHouse = b.check_in <= today
+      if (aInHouse && !bInHouse) return -1
+      if (!aInHouse && bInHouse) return 1
+      if (aInHouse && bInHouse) return a.check_out.localeCompare(b.check_out)
+      // Both upcoming → sort by check_in ascending
+      return a.check_in.localeCompare(b.check_in)
+    })
+  }
+  // Archive: most recent first
+  return [...list].sort((a, b) => b.check_out.localeCompare(a.check_out))
 }
 
 const PAGE_SIZE = 20
@@ -60,7 +66,8 @@ export default function BookingsClient({ bookings }: { bookings: Booking[] }) {
           b.check_in.includes(q) ||
           b.check_out.includes(q)
         )
-      : tabBookings
+      : tabBookings,
+    tab
   )
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
