@@ -44,17 +44,23 @@ const PAGE_SIZE = 20
 export default function BookingsClient({ bookings }: { bookings: Booking[] }) {
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(1)
+  const [tab, setTab] = useState<'active' | 'archive'>('active')
+
+  const today = new Date().toISOString().slice(0, 10)
+  const tabBookings = bookings.filter(b =>
+    tab === 'active' ? b.check_out >= today : b.check_out < today
+  )
 
   const q = query.trim().toLowerCase()
   const filtered = sortBookings(
     q
-      ? bookings.filter(b =>
+      ? tabBookings.filter(b =>
           b.client?.name.toLowerCase().includes(q) ||
           b.villa?.name.toLowerCase().includes(q) ||
           b.check_in.includes(q) ||
           b.check_out.includes(q)
         )
-      : bookings
+      : tabBookings
   )
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
@@ -66,8 +72,30 @@ export default function BookingsClient({ bookings }: { bookings: Booking[] }) {
     setPage(1)
   }
 
+  function handleTab(value: 'active' | 'archive') {
+    setTab(value)
+    setQuery('')
+    setPage(1)
+  }
+
   return (
     <>
+      <div className="mb-4 flex gap-1 border-b border-gray-200">
+        {(['active', 'archive'] as const).map(t => (
+          <button
+            key={t}
+            onClick={() => handleTab(t)}
+            className={`px-4 py-2 text-sm font-medium capitalize border-b-2 -mb-px transition-colors ${
+              tab === t
+                ? 'border-[#1f5772] text-[#1f5772]'
+                : 'border-transparent text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+
       <div className="mb-4 relative max-w-sm">
         <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
         <input
